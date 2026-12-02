@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Bounty</title>
+<style>
+  :root { color-scheme: light; font: 17px/1.55 system-ui, sans-serif; color: #222c24; background: #f1eee4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 44rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+  header { border-top: .4rem solid #274d3b; padding-top: 1rem; margin-bottom: 1.5rem; }
+  h1, h2 { font-family: Georgia, serif; line-height: 1.08; margin: 0 0 .65rem; }
+  h1 { font-size: clamp(2.65rem, 9vw, 5rem); letter-spacing: -.055em; }
+  h2 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+  p { margin: .65rem 0; }
+  .meta { text-transform: uppercase; letter-spacing: .09em; font-size: .8rem; font-weight: 700; color: #365443; }
+  #game { background: #fffdf5; border: 1px solid #a8b09e; border-radius: .8rem; padding: clamp(1rem, 5vw, 2rem); }
+  .feedback { overflow-wrap: anywhere; }
+  .bounty { background: #f2e2aa; padding: .65rem .8rem; border-radius: .3rem; margin-bottom: 1.2rem; }
+  label { display: block; font-weight: 700; }
+  input, textarea, button { font: inherit; }
+  input, textarea { width: 100%; padding: .65rem; border: 1px solid #647568; border-radius: .3rem; background: white; color: inherit; }
+  button { margin: .65rem .25rem 0 0; padding: .6rem .85rem; color: white; background: #274d3b; border: 1px solid #274d3b; border-radius: .3rem; cursor: pointer; }
+  button { min-height: 44px; }
+  .points { display: flex; gap: .5rem; padding: 0; list-style: none; }
+  .points li { min-width: 2.75rem; padding: .35rem; text-align: center; border: 1px solid #a8b09e; border-radius: .3rem; }
+  button.secondary { background: transparent; color: #274d3b; }
+  :focus-visible { outline: 3px solid #995000; outline-offset: 3px; }
+  li { margin-bottom: .6rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta" id="date"></p>
+    <h1>Letter Bounty</h1>
+  </header>
+  <section id="game" aria-label="Puzzle"></section>
+  <noscript>Enable JavaScript to play Letter Bounty.</noscript>
+</main>
+<script>
+"use strict";
+
+const puzzles = {
+  "2026-11-26": [
+    {
+      clue: "Name a U.S. state whose territory touches Lake Michigan.",
+      letter: "W",
+      answers: ["Illinois", "Indiana", "Michigan", "Wisconsin"],
+    },
+    {
+      clue: "Name one of the seven SI base units.",
+      letter: "C",
+      answers: ["second", "metre|meter", "kilogram", "ampere|amp", "kelvin", "mole", "candela"],
+    },
+    {
+      clue: "Name an element with atomic number 1 through 10.",
+      letter: "B",
+      answers: ["hydrogen", "helium", "lithium", "beryllium", "boron", "carbon", "nitrogen", "oxygen", "fluorine", "neon"],
+    },
+  ],
+  "2026-11-27": [
+    {
+      clue: "Name a planet in our solar system.",
+      letter: "M",
+      answers: ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"],
+    },
+    {
+      clue: "Name a month with exactly 30 days.",
+      letter: "J",
+      answers: ["April", "June", "September", "November"],
+    },
+    {
+      clue: "Name a prime number less than 20.",
+      letter: "S",
+      answers: ["two|2", "three|3", "five|5", "seven|7", "eleven|11", "thirteen|13", "seventeen|17", "nineteen|19"],
+    },
+  ],
+  "2026-11-28": [
+    {
+      clue: "Name one of Japan’s four main islands.",
+      letter: "H",
+      answers: ["Honshu|Honshū", "Hokkaido|Hokkaidō", "Kyushu|Kyūshū", "Shikoku"],
+    },
+    {
+      clue: "Name a chess piece other than a pawn.",
+      letter: "K",
+      answers: ["king", "queen", "rook", "bishop", "knight"],
+    },
+    {
+      clue: "Name a chemical element with a one-letter symbol (full name or symbol).",
+      letter: "C",
+      answers: ["boron|B", "carbon|C", "fluorine|F", "hydrogen|H", "iodine|I", "potassium|K",
+        "nitrogen|N", "oxygen|O", "phosphorus|P", "sulfur|sulphur|S", "uranium|U", "vanadium|V",
+        "tungsten|wolfram|W", "yttrium|Y"],
+    },
+  ],
+  "2026-11-29": [
+  {
+    "clue": "Name a suit in a standard French-suited deck.",
+    "letter": "H",
+    "answers": [
+      "hearts|heart",
+      "clubs|club",
+      "diamonds|diamond",
+      "spades|spade"
+    ]
+  },
+  {
+    "clue": "Which farm animal unscrambles as WOC or TAOG?",
+    "letter": "G",
+    "answers": [
+      "cow",
+      "goat"
+    ]
+  },
+  {
+    "clue": "Before “bow,” which word gives you a colored arc or a hunting weapon when joined to it?",
+    "letter": "R",
+    "answers": [
+      "rain",
+      "cross"
+    ]
+  }
+],
+  "2026-11-30": [
+  {
+    "clue": "Name a primary pigment color represented by C, M or Y in CMYK printing.",
+    "letter": "M",
+    "answers": [
+      "cyan",
+      "magenta",
+      "yellow"
+    ]
+  },
+  {
+    "clue": "Which fruit unscrambles as RAEP or EMIL?",
+    "letter": "P",
+    "answers": [
+      "pear",
+      "lime"
+    ]
+  },
+  {
+    "clue": "Finish a compound starting with “door” to make something you ring or something you wipe your shoes on.",
+    "letter": "M",
+    "answers": [
+      "bell",
+      "mat"
+    ]
+  }
+],
+  "2026-12-01": [
+  {
+    "clue": "Name one of the three sides of a right triangle as labeled relative to an acute angle in basic trigonometry.",
+    "letter": "H",
+    "answers": [
+      "hypotenuse",
+      "opposite|opposite side",
+      "adjacent|adjacent side"
+    ]
+  },
+  {
+    "clue": "Which piece of cutlery unscrambles as KROF or NOOPS?",
+    "letter": "F",
+    "answers": [
+      "fork",
+      "spoon"
+    ]
+  },
+  {
+    "clue": "What goes before “case” to make a bag for a trip or a shelf for novels?",
+    "letter": "B",
+    "answers": [
+      "suit",
+      "book"
+    ]
+  }
+],
+  "2026-12-02": [
+  {
+    "clue": "Name a positive square number strictly between 1 and 20.",
+    "letter": "N",
+    "answers": [
+      "four|4",
+      "nine|9",
+      "sixteen|16"
+    ]
+  },
+  {
+    "clue": "Which bird unscrambles as NAWS or KCUD?",
+    "letter": "D",
+    "answers": [
+      "swan",
+      "duck"
+    ]
+  },
+  {
+    "clue": "Finish “snow” to name a downhill rider’s plank or a winter sculpture with a carrot nose.",
+    "letter": "B",
+    "answers": [
+      "board",
+      "man"
+    ]
+  }
+],
+  "2026-12-03": [
+  {
+    "clue": "Name one of the three additive primary colors used in RGB displays.",
+    "letter": "G",
+    "answers": [
+      "red",
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "clue": "Which fabric unscrambles as KLIS or NENIL?",
+    "letter": "L",
+    "answers": [
+      "silk",
+      "linen"
+    ]
+  },
+  {
+    "clue": "What goes after “star” to form the name of a five-armed sea creature or a small European songbird with glossy plumage?",
+    "letter": "F",
+    "answers": [
+      "fish",
+      "ling"
+    ]
+  }
+],
+  "2026-12-04": [
+  {
+    "clue": "Name a positive whole-number factor of 12.",
+    "letter": "T",
+    "answers": [
+      "one|1",
+      "two|2",
+      "three|3",
+      "four|4",
+      "six|6",
+      "twelve|12"
+    ]
+  },
+  {
+    "clue": "Which instrument unscrambles as ABUT or PRAH?",
+    "letter": "H",
+    "answers": [
+      "tuba",
+      "harp"
+    ]
+  },
+  {
+    "clue": "After “sun,” what forms the name of a garden timekeeper or a yellow bloom grown for its seeds?",
+    "letter": "D",
+    "answers": [
+      "dial",
+      "flower"
+    ]
+  }
+],
+  "2026-12-05": [
+  {
+    "clue": "Name one of the five Great Lakes of North America.",
+    "letter": "E",
+    "answers": [
+      "Superior|Lake Superior",
+      "Michigan|Lake Michigan",
+      "Huron|Lake Huron",
+      "Erie|Lake Erie",
+      "Ontario|Lake Ontario"
+    ]
+  },
+  {
+    "clue": "Which herb unscrambles as EGAS or LILD?",
+    "letter": "D",
+    "answers": [
+      "sage",
+      "dill"
+    ]
+  },
+  {
+    "clue": "Before “brush,” which word makes a tool for cleaning molars or applying watercolors?",
+    "letter": "T",
+    "answers": [
+      "tooth",
+      "paint"
+    ]
+  }
+],
+  "2026-12-06": [
+  {
+    "clue": "Name a US coin worth exactly five, ten or twenty-five cents. Give its everyday name.",
+    "letter": "D",
+    "answers": [
+      "nickel",
+      "dime",
+      "quarter"
+    ]
+  },
+  {
+    "clue": "Which tree unscrambles as SHA or WEY?",
+    "letter": "A",
+    "answers": [
+      "ash",
+      "yew"
+    ]
+  },
+  {
+    "clue": "After “sea,” what makes a word for a marine mammal with flippers and a mane (two words) or a small fish with a curled tail?",
+    "letter": "H",
+    "answers": [
+      "lion",
+      "horse"
+    ]
+  }
+],
+  "2026-12-07": [
+  {
+    "clue": "Name one of the four inner, rocky planets in our solar system.",
+    "letter": "V",
+    "answers": [
+      "Mercury",
+      "Venus",
+      "Earth",
+      "Mars"
+    ]
+  },
+  {
+    "clue": "Which color unscrambles as KINP or YARG?",
+    "letter": "P",
+    "answers": [
+      "pink",
+      "gray"
+    ]
+  },
+  {
+    "clue": "Before “fly,” which word gives a glowing insect or an insect that starts life as a caterpillar?",
+    "letter": "B",
+    "answers": [
+      "fire",
+      "butter"
+    ]
+  }
+],
+  "2026-12-08": [
+  {
+    "clue": "Name one of the three punctuation marks conventionally used to end a declarative sentence, a direct question, or an exclamation in English.",
+    "letter": "Q",
+    "answers": [
+      "period|full stop|.",
+      "question mark|?",
+      "exclamation mark|exclamation point|!"
+    ]
+  },
+  {
+    "clue": "Which body part unscrambles as EENK or WOBLE?",
+    "letter": "E",
+    "answers": [
+      "knee",
+      "elbow"
+    ]
+  },
+  {
+    "clue": "After “tea,” what names a vessel with a spout or a small drinking vessel with a handle?",
+    "letter": "P",
+    "answers": [
+      "pot",
+      "cup"
+    ]
+  }
+],
+  "2026-12-09": [
+  {
+    "clue": "Name a vowel letter in the English word “mountain.”",
+    "letter": "O",
+    "answers": [
+      "o",
+      "u",
+      "a",
+      "i"
+    ]
+  },
+  {
+    "clue": "Which spice unscrambles as MUCIN or GENGIR?",
+    "letter": "G",
+    "answers": [
+      "cumin",
+      "ginger"
+    ]
+  },
+  {
+    "clue": "Before “ship,” what gives a vehicle for astronauts or a vehicle kept aloft by gas?",
+    "letter": "A",
+    "answers": [
+      "space",
+      "air"
+    ]
+  }
+],
+  "2026-12-10": [
+  {
+    "clue": "Name a standard algebraic chessboard file lying between the a-file and the e-file.",
+    "letter": "C",
+    "answers": [
+      "b|b-file",
+      "c|c-file",
+      "d|d-file"
+    ]
+  },
+  {
+    "clue": "Which kitchen vessel unscrambles as TOP or LWOB?",
+    "letter": "P",
+    "answers": [
+      "pot",
+      "bowl"
+    ]
+  },
+  {
+    "clue": "After “foot,” which word gives an impression left in mud or a small stool for resting your feet?",
+    "letter": "S",
+    "answers": [
+      "print",
+      "stool"
+    ]
+  }
+],
+  "2026-12-11": [
+  {
+    "clue": "Name an English month whose name has four letters or fewer.",
+    "letter": "M",
+    "answers": [
+      "May",
+      "June",
+      "July"
+    ]
+  },
+  {
+    "clue": "Which garment unscrambles as TKIRS or TOAC?",
+    "letter": "S",
+    "answers": [
+      "skirt",
+      "coat"
+    ]
+  },
+  {
+    "clue": "Before “room,” which word gives a place for sleeping or a place for a school lesson?",
+    "letter": "C",
+    "answers": [
+      "bed",
+      "class"
+    ]
+  }
+],
+  "2026-12-12": [
+  {
+    "clue": "Which Latin letter appears in all three words “quilt,” “quiet” and “quill”?",
+    "letter": "Q",
+    "answers": [
+      "q",
+      "u",
+      "i"
+    ]
+  },
+  {
+    "clue": "Which garment unscrambles as SEVT or FCRAS?",
+    "letter": "S",
+    "answers": [
+      "vest",
+      "scarf"
+    ]
+  },
+  {
+    "clue": "After “tooth,” which ending names something squeezed from a tube or a tool used to scrub teeth?",
+    "letter": "P",
+    "answers": [
+      "paste",
+      "brush"
+    ]
+  }
+],
+  "2026-12-13": [
+  {
+    "clue": "Name a US state whose English name begins with North or South.",
+    "letter": "S",
+    "answers": [
+      "North Dakota|ND",
+      "South Dakota|SD",
+      "North Carolina|NC",
+      "South Carolina|SC"
+    ]
+  },
+  {
+    "clue": "Which metal unscrambles as NIT or RONI?",
+    "letter": "I",
+    "answers": [
+      "tin",
+      "iron"
+    ]
+  },
+  {
+    "clue": "Before “fall,” which word names a cascade in a river or the amount of rain received?",
+    "letter": "W",
+    "answers": [
+      "water",
+      "rain"
+    ]
+  }
+],
+  "2026-12-14": [
+  {
+    "clue": "Name a face value on an ordinary six-sided die that is divisible by three.",
+    "letter": "S",
+    "answers": [
+      "three|3",
+      "six|6"
+    ]
+  },
+  {
+    "clue": "Which flower unscrambles as SORE or PILUT?",
+    "letter": "T",
+    "answers": [
+      "rose",
+      "tulip"
+    ]
+  },
+  {
+    "clue": "After “book,” what gives the strip that saves your page or the support that holds volumes upright?",
+    "letter": "E",
+    "answers": [
+      "mark",
+      "end"
+    ]
+  }
+],
+  "2026-12-15": [
+  {
+    "clue": "Name one of the three medal colors awarded for first, second and third at the Olympics.",
+    "letter": "B",
+    "answers": [
+      "gold",
+      "silver",
+      "bronze"
+    ]
+  },
+  {
+    "clue": "Which musical voice type unscrambles as OTLA or RONET?",
+    "letter": "T",
+    "answers": [
+      "alto",
+      "tenor"
+    ]
+  },
+  {
+    "clue": "Before “board,” what gives a writing surface for chalk or a springy plank above a pool?",
+    "letter": "D",
+    "answers": [
+      "chalk",
+      "diving"
+    ]
+  }
+],
+  "2026-12-16": [
+  {
+    "clue": "Name a playing-card rank showing a face in a standard French-suited deck.",
+    "letter": "Q",
+    "answers": [
+      "jack|J|knave",
+      "queen|Q",
+      "king|K"
+    ]
+  },
+  {
+    "clue": "Which animal unscrambles as RABE or XOF?",
+    "letter": "F",
+    "answers": [
+      "bear",
+      "fox"
+    ]
+  },
+  {
+    "clue": "After “wheel,” what gives a seat with wheels or a one-wheeled garden cart?",
+    "letter": "B",
+    "answers": [
+      "chair",
+      "barrow"
+    ]
+  }
+],
+  "2026-12-17": [
+  {
+    "clue": "Name a season whose usual English name contains the letter M. Use the spelling that contains M.",
+    "letter": "S",
+    "answers": [
+      "summer",
+      "autumn"
+    ]
+  },
+  {
+    "clue": "Which natural satellite unscrambles as OPAEUR or ANITT?",
+    "letter": "T",
+    "answers": [
+      "Europa",
+      "Titan"
+    ]
+  },
+  {
+    "clue": "Before “cake,” what gives a thin breakfast round cooked on a griddle or a small cake baked in a paper liner?",
+    "letter": "C",
+    "answers": [
+      "pan",
+      "cup"
+    ]
+  }
+],
+  "2026-12-18": [
+  {
+    "clue": "Name a nonzero digit in the decimal expansion of exactly one quarter (0.25).",
+    "letter": "F",
+    "answers": [
+      "two|2",
+      "five|5"
+    ]
+  },
+  {
+    "clue": "Which tool unscrambles as WAS or ELIF?",
+    "letter": "F",
+    "answers": [
+      "saw",
+      "file"
+    ]
+  },
+  {
+    "clue": "After “hair,” what gives a slender fastener or a tool with bristles?",
+    "letter": "P",
+    "answers": [
+      "pin",
+      "brush"
+    ]
+  }
+],
+  "2026-12-19": [
+  {
+    "clue": "Name an English weekday containing the letter R.",
+    "letter": "F",
+    "answers": [
+      "Thursday|Thu|Thurs",
+      "Friday|Fri",
+      "Saturday|Sat"
+    ]
+  },
+  {
+    "clue": "Which gemstone unscrambles as YBUR or LOPA?",
+    "letter": "O",
+    "answers": [
+      "ruby",
+      "opal"
+    ]
+  },
+  {
+    "clue": "Before “paper,” which word gives a covering pasted on walls or an abrasive sheet?",
+    "letter": "S",
+    "answers": [
+      "wall",
+      "sand"
+    ]
+  }
+],
+  "2026-12-20": [
+  {
+    "clue": "Name one of the two houses of the US Congress.",
+    "letter": "H",
+    "answers": [
+      "House of Representatives|House|US House",
+      "Senate|US Senate"
+    ]
+  },
+  {
+    "clue": "Which fish unscrambles as KEPI or TUORT?",
+    "letter": "T",
+    "answers": [
+      "pike",
+      "trout"
+    ]
+  },
+  {
+    "clue": "After “fire,” what makes a word for a wall feature with a hearth or a brightly flashing insect?",
+    "letter": "F",
+    "answers": [
+      "place",
+      "fly"
+    ]
+  }
+],
+  "2026-12-21": [
+  {
+    "clue": "Name an odd prime divisor of 30.",
+    "letter": "F",
+    "answers": [
+      "three|3",
+      "five|5"
+    ]
+  },
+  {
+    "clue": "Which sweetener unscrambles as YENOH or RAGUS?",
+    "letter": "S",
+    "answers": [
+      "honey",
+      "sugar"
+    ]
+  },
+  {
+    "clue": "Before “berry,” what names the fruit in a classic red shortcake or the small blue fruit often baked in muffins?",
+    "letter": "B",
+    "answers": [
+      "straw",
+      "blue"
+    ]
+  }
+],
+  "2026-12-22": [
+  {
+    "clue": "Name one of the two planets in our solar system with no natural moons.",
+    "letter": "M",
+    "answers": [
+      "Mercury",
+      "Venus"
+    ]
+  },
+  {
+    "clue": "Which game piece unscrambles as KOOR or NWAP?",
+    "letter": "R",
+    "answers": [
+      "rook",
+      "pawn"
+    ]
+  },
+  {
+    "clue": "After “bath,” what names a large fixture for soaking or the garment you might put on after stepping out?",
+    "letter": "R",
+    "answers": [
+      "tub",
+      "robe"
+    ]
+  }
+],
+  "2026-12-23": [
+  {
+    "clue": "Name an English number word from one through ten that ends in the letter E.",
+    "letter": "N",
+    "answers": [
+      "one",
+      "three",
+      "five",
+      "nine"
+    ]
+  },
+  {
+    "clue": "Which landform unscrambles as LILH or FICLF?",
+    "letter": "C",
+    "answers": [
+      "hill",
+      "cliff"
+    ]
+  },
+  {
+    "clue": "Before “ball,” what gives a sphere of packed winter flakes or an orb of flame?",
+    "letter": "F",
+    "answers": [
+      "snow",
+      "fire"
+    ]
+  }
+],
+  "2026-12-24": [
+  {
+    "clue": "Name an English month whose name ends with the letter T or H.",
+    "letter": "M",
+    "answers": [
+      "March",
+      "August"
+    ]
+  },
+  {
+    "clue": "Which percussion instrument unscrambles as MURD or LELB?",
+    "letter": "B",
+    "answers": [
+      "drum",
+      "bell"
+    ]
+  },
+  {
+    "clue": "After “day,” what gives the opposite of nightfall or an idle waking fantasy?",
+    "letter": "D",
+    "answers": [
+      "break",
+      "dream"
+    ]
+  }
+],
+  "2026-12-25": [
+  {
+    "clue": "In the word “pepper,” name a letter that appears more than once.",
+    "letter": "P",
+    "answers": [
+      "e",
+      "p"
+    ]
+  },
+  {
+    "clue": "Which vessel unscrambles as ONACE or TYACH?",
+    "letter": "Y",
+    "answers": [
+      "canoe",
+      "yacht"
+    ]
+  },
+  {
+    "clue": "Before “house,” what gives a glass structure for growing plants or a structure mounted among branches?",
+    "letter": "T",
+    "answers": [
+      "green",
+      "tree"
+    ]
+  }
+],
+  "2026-12-26": [{"clue":"Which word unscrambles from NUWTAL or CPREOP? Choose a word meaning a wrinkled edible nut, or the metal with symbol Cu.","letter":"C","answers":["walnut","copper"]},{"clue":"Name the word for a young deer or a male goose. Fill one missing letter in FA_N or GAN_ER.","letter":"F","answers":["fawn","gander"]},{"clue":"Name a letter found in both “barrel” and “velvet”.","letter":"E","answers":["e","l"]}],
+  "2026-12-27": [{"clue":"Name the word for fossilized tree resin or a solid that can split white light. Fill one missing letter in AM_ER or PR_SM.","letter":"P","answers":["amber","prism"]},{"clue":"Name a letter found in both “goblet” and “candle”.","letter":"L","answers":["e","l"]},{"clue":"Which word unscrambles from DEAGNR or NROEH? Choose a word meaning a cultivated plot, or a long-legged wading bird, or a male goose, or the possibility of harm, or varied between limits.","letter":"G","answers":["garden","heron","gander","danger","ranged"]}],
+  "2026-12-28": [{"clue":"Name a letter found in both “hammer” and “rabbit”.","letter":"R","answers":["a","r"]},{"clue":"Which word unscrambles from DEASLD or ECNPLI? Choose a word meaning a seat used on horseback, or a writing tool with a graphite core.","letter":"S","answers":["saddle","pencil"]},{"clue":"Name the word for a stone formed from shale or a solid that can split white light. Fill one missing letter in SL_TE or PR_SM.","letter":"P","answers":["slate","prism"]}],
+  "2026-12-29": [{"clue":"Name a letter found in both “banjo” and “candle”.","letter":"N","answers":["a","n"]},{"clue":"Name the word for a picture made from small tiles or a blade that steers a boat. Fill one missing letter in MOS_IC or RUD_ER.","letter":"R","answers":["mosaic","rudder"]},{"clue":"Which word unscrambles from GICLERA or GNMATE? Choose a word meaning a slowly moving mass of ice, or an object that attracts iron.","letter":"G","answers":["glacier","magnet"]}],
+  "2026-12-30": [{"clue":"Which word unscrambles from IPWLLO or LADEDS? Choose a word meaning a cushion for your head, or a seat used on horseback.","letter":"P","answers":["pillow","saddle"]},{"clue":"Name a letter found in both “glacier” and “marble”.","letter":"R","answers":["a","e","l","r"]},{"clue":"Name the word for a male goose or a dark shape cast by blocked light. Fill one missing letter in GAN_ER or SHA_OW.","letter":"S","answers":["gander","shadow"]}],
+  "2026-12-31": [{"clue":"Name the word for the sweet liquid in flowers or a sound returning after reflection. Fill one missing letter in NEC_AR or EC_O.","letter":"E","answers":["nectar","echo"]},{"clue":"Name a letter found in both “rocket” and “barrel”.","letter":"R","answers":["e","r"]},{"clue":"Which word unscrambles from RLYSTCA or PNKANI? Choose a word meaning a solid with a repeating atomic pattern, or a cloth used at a meal.","letter":"C","answers":["crystal","napkin"]}],
+  "2027-01-01": [{"clue":"Name a letter found in both “glacier” and “carpet”.","letter":"C","answers":["a","c","e","r"]},{"clue":"Which word unscrambles from LIWPLO or EHONR? Choose a word meaning a cushion for your head, or a long-legged wading bird.","letter":"H","answers":["pillow","heron"]},{"clue":"Name the word for a fish's steering limb or a hill of windblown sand. Fill one missing letter in F_N or DU_E.","letter":"F","answers":["fin","dune"]}],
+  "2027-01-02": [{"clue":"Name a letter found in both “velvet” and “kettle”.","letter":"L","answers":["e","l","t"]},{"clue":"Which word unscrambles from RPNTIU or RAOCL? Choose a word meaning a round root vegetable, or a reef-building animal.","letter":"C","answers":["turnip","coral"]},{"clue":"Name the word for land deposited at a river mouth or a dark volcanic rock. Fill one missing letter in DE_TA or BAS_LT.","letter":"D","answers":["delta","basalt"]}],
+  "2027-01-03": [{"clue":"Name the word for the stone inside a peach or the crosswise threads of a loom. Fill one missing letter in P_T or WE_T.","letter":"P","answers":["pit","weft"]},{"clue":"Name a letter found in both “candle” and “heron”.","letter":"N","answers":["e","n"]},{"clue":"Which word unscrambles from SOFRTE or JCKTAE? Choose a word meaning a large area of trees, or a short outer coat.","letter":"F","answers":["forest","jacket"]}],
+  "2027-01-04": [{"clue":"Which word unscrambles from BBORNI or KIPNUMP? Choose a word meaning a narrow decorative strip, or a large orange squash.","letter":"R","answers":["ribbon","pumpkin"]},{"clue":"Name a letter found in both “lantern” and “turnip”.","letter":"T","answers":["n","r","t"]},{"clue":"Name the word for pellets of frozen rain or the seed-bearing structure of a pine. Fill one missing letter in SL_ET or CO_E.","letter":"C","answers":["sleet","cone"]}],
+  "2027-01-05": [{"clue":"Name the word for a male duck or the chess piece that moves straight. Fill one missing letter in DR_KE or RO_K.","letter":"R","answers":["drake","rook"]},{"clue":"Which word unscrambles from LVSEES or ERMMAH? Choose a word meaning a ship, or a tool for driving nails.","letter":"V","answers":["vessel","hammer"]},{"clue":"Name a letter found in both “pebble” and “glacier”.","letter":"L","answers":["e","l"]}],
+  "2027-01-06": [{"clue":"Name a letter found in both “vessel” and “sponge”.","letter":"E","answers":["e","s"]},{"clue":"Which word unscrambles from PRNIUT or IMEHYNC? Choose a word meaning a round root vegetable, or a passage for smoke.","letter":"T","answers":["turnip","chimney"]},{"clue":"Name the word for a male goose or land surrounded by water. Fill one missing letter in GAN_ER or ISL_ND.","letter":"I","answers":["gander","island"]}],
+  "2027-01-07": [{"clue":"Which word unscrambles from LTENAP or PROECP? Choose a word meaning a world orbiting a star, or the metal with symbol Cu.","letter":"C","answers":["planet","copper"]},{"clue":"Name a letter found in both “pocket” and “tunnel”.","letter":"T","answers":["e","t"]},{"clue":"Name the word for a blade that steers a boat or the stone inside a peach. Fill one missing letter in RUD_ER or P_T.","letter":"P","answers":["rudder","pit"]}],
+  "2027-01-08": [{"clue":"Name the word for a tool for boring holes or a hill of windblown sand. Fill one missing letter in AU_ER or DU_E.","letter":"A","answers":["auger","dune"]},{"clue":"Name a letter found in both “rabbit” and “banjo”.","letter":"B","answers":["a","b"]},{"clue":"Which word unscrambles from ICRGAL or AIBBTR? Choose a word meaning a pungent bulb with cloves, or a long-eared hopping mammal.","letter":"R","answers":["garlic","rabbit"]}],
+  "2027-01-09": [{"clue":"Name the word for a home for honeybees or a young owl. Fill one missing letter in HI_E or OW_ET.","letter":"O","answers":["hive","owlet"]},{"clue":"Which word unscrambles from DALSDE or OLBTEG? Choose a word meaning a seat used on horseback, or a stemmed drinking cup.","letter":"G","answers":["saddle","goblet"]},{"clue":"Name a letter found in both “blanket” and “goblet”.","letter":"L","answers":["b","e","l","t"]}],
+  "2027-01-10": [{"clue":"Name a letter found in both “castle” and “kettle”.","letter":"E","answers":["e","l","t"]},{"clue":"Which word unscrambles from AECTPR or KOCPET? Choose a word meaning a floor covering, or a pouch sewn into clothing.","letter":"P","answers":["carpet","pocket"]},{"clue":"Name the word for a watered place in a desert or a blade that steers a boat. Fill one missing letter in OA_IS or RUD_ER.","letter":"R","answers":["oasis","rudder"]}],
+  "2027-01-11": [{"clue":"Name a letter found in both “garlic” and “goblet”.","letter":"L","answers":["g","l"]},{"clue":"Which word unscrambles from OIIVNL or UCPRES? Choose a word meaning a four-stringed bowed instrument, or a conifer with sharp single needles.","letter":"S","answers":["violin","spruce"]},{"clue":"Name the word for a watered place in a desert or a grooved wheel carrying a rope. Fill one missing letter in OA_IS or PUL_EY.","letter":"P","answers":["oasis","pulley"]}],
+  "2027-01-12": [{"clue":"Name a letter found in both “marble” and “carpet”.","letter":"A","answers":["a","e","r"]},{"clue":"Name the word for a grooved wheel carrying a rope or the crosswise threads of a loom. Fill one missing letter in PUL_EY or WE_T.","letter":"W","answers":["pulley","weft"]},{"clue":"Which word unscrambles from TPULI or CRDHROA? Choose a word meaning a cup-shaped spring flower, or a grove of fruit trees.","letter":"T","answers":["tulip","orchard"]}],
+  "2027-01-13": [{"clue":"Name a letter found in both “planet” and “pepper”.","letter":"P","answers":["e","p"]},{"clue":"Name the word for a sound returning after reflection or a blade that steers a boat. Fill one missing letter in EC_O or RUD_ER.","letter":"R","answers":["echo","rudder"]},{"clue":"Which word unscrambles from NCOAR or NIECLP? Choose a word meaning an oak seed, or a writing tool with a graphite core.","letter":"A","answers":["acorn","pencil"]}],
+  "2027-01-14": [{"clue":"Name the word for a grooved wheel carrying a rope or a male duck. Fill one missing letter in PUL_EY or DR_KE.","letter":"D","answers":["pulley","drake"]},{"clue":"Name a letter found in both “copper” and “chimney”.","letter":"E","answers":["c","e"]},{"clue":"Which word unscrambles from LARBER or ILIVON? Choose a word meaning a cask, or a four-stringed bowed instrument.","letter":"B","answers":["barrel","violin"]}],
+  "2027-01-15": [{"clue":"Name the word for a picture painted on a wall or the clef marked with a curled F. Fill one missing letter in MU_AL or BA_S.","letter":"M","answers":["mural","bass"]},{"clue":"Which word unscrambles from IVSERL or IBBRTA? Choose a word meaning the metal with symbol Ag, or a long-eared hopping mammal, or a thin splinter.","letter":"S","answers":["silver","rabbit","sliver"]},{"clue":"Name a letter found in both “dolphin” and “parrot”.","letter":"O","answers":["o","p"]}],
+  "2027-01-16": [{"clue":"Name the word for the basic unit of living things or the crosswise threads of a loom. Fill one missing letter in CE_L or WE_T.","letter":"C","answers":["cell","weft"]},{"clue":"Name a letter found in both “barrel” and “castle”.","letter":"L","answers":["a","e","l"]},{"clue":"Which word unscrambles from SMLAON or ETKLET? Choose a word meaning a fish known for upstream migration, or a vessel for boiling water.","letter":"S","answers":["salmon","kettle"]}],
+  "2027-01-17": [{"clue":"Which word unscrambles from SKCTEO or UITPRN? Choose a word meaning a receptacle for a plug, or a round root vegetable.","letter":"T","answers":["socket","turnip"]},{"clue":"Name the word for a clock that casts a shadow or land surrounded by water. Fill one missing letter in SUN_IAL or ISL_ND.","letter":"I","answers":["sundial","island"]},{"clue":"Name a letter found in both “crystal” and “timber”.","letter":"T","answers":["r","t"]}],
+  "2027-01-18": [{"clue":"Name a letter found in both “saddle” and “goblet”.","letter":"L","answers":["e","l"]},{"clue":"Name the word for a feather used for writing or a hill of windblown sand. Fill one missing letter in QU_LL or DU_E.","letter":"D","answers":["quill","dune"]},{"clue":"Which word unscrambles from CIPNEL or NBBORI? Choose a word meaning a writing tool with a graphite core, or a narrow decorative strip.","letter":"P","answers":["pencil","ribbon"]}],
+  "2027-01-19": [{"clue":"Which word unscrambles from PTKCEO or FLNENU? Choose a word meaning a pouch sewn into clothing, or a cone for pouring.","letter":"F","answers":["pocket","funnel"]},{"clue":"Name a letter found in both “salmon” and “garden”.","letter":"N","answers":["a","n"]},{"clue":"Name the word for a blade that steers a boat or the grains carried between flowers. Fill one missing letter in RUD_ER or POL_EN.","letter":"P","answers":["rudder","pollen"]}],
+  "2027-01-20": [{"clue":"Name the word for a pointed tool used on a tablet or fossilized tree resin. Fill one missing letter in STY_US or AM_ER.","letter":"A","answers":["stylus","amber"]},{"clue":"Name a letter found in both “chimney” and “tunnel”.","letter":"E","answers":["e","n"]},{"clue":"Which word unscrambles from DIOWNW or HNREUDT? Choose a word meaning a glazed opening in a wall, or the sound following lightning.","letter":"T","answers":["window","thunder"]}],
+  "2027-01-21": [{"clue":"Name a letter found in both “timber” and “goblet”.","letter":"T","answers":["b","e","t"]},{"clue":"Name the word for a hill of windblown sand or a fish's breathing organ. Fill one missing letter in DU_E or GI_L.","letter":"D","answers":["dune","gill"]},{"clue":"Which word unscrambles from LLIWWO or ROETT? Choose a word meaning a tree with slender flexible branches, or a playful aquatic mustelid.","letter":"W","answers":["willow","otter"]}],
+  "2027-01-22": [{"clue":"Name the word for a picture painted on a wall or the chess piece that moves straight. Fill one missing letter in MU_AL or RO_K.","letter":"M","answers":["mural","rook"]},{"clue":"Name a letter found in both “lantern” and “crater”.","letter":"R","answers":["a","e","r","t"]},{"clue":"Which word unscrambles from BLTEANK or OSETCK? Choose a word meaning a bed covering, or a receptacle for a plug.","letter":"B","answers":["blanket","socket"]}],
+  "2027-01-23": [{"clue":"Which word unscrambles from NCLFAO or TALNUW? Choose a word meaning a fast bird of prey, or a wrinkled edible nut.","letter":"F","answers":["falcon","walnut"]},{"clue":"Name a letter found in both “dolphin” and “thunder”.","letter":"D","answers":["d","h","n"]},{"clue":"Name the word for a soft white limestone or a hill of windblown sand. Fill one missing letter in CH_LK or DU_E.","letter":"C","answers":["chalk","dune"]}],
+  "2027-01-24": [{"clue":"Which word unscrambles from ICNPEL or OSTREF? Choose a word meaning a writing tool with a graphite core, or a large area of trees.","letter":"P","answers":["pencil","forest"]},{"clue":"Name a letter found in both “spruce” and “pumpkin”.","letter":"U","answers":["p","u"]},{"clue":"Name the word for the crosswise threads of a loom or a picture painted on a wall. Fill one missing letter in WE_T or MU_AL.","letter":"W","answers":["weft","mural"]}],
+  "2027-01-25": [{"clue":"Name the word for a group of lines in a poem or the chess piece that moves straight. Fill one missing letter in STA_ZA or RO_K.","letter":"S","answers":["stanza","rook"]},{"clue":"Name a letter found in both “lantern” and “copper”.","letter":"E","answers":["e","r"]},{"clue":"Which word unscrambles from EBEPBL or OTBNUT? Choose a word meaning a small rounded stone, or a round garment fastener.","letter":"B","answers":["pebble","button"]}],
+  "2027-01-26": [{"clue":"Name a letter found in both “planet” and “castle”.","letter":"T","answers":["a","e","l","t"]},{"clue":"Name the word for a picture painted on a wall or a unit containing a nucleus and electrons. Fill one missing letter in MU_AL or AT_M.","letter":"A","answers":["mural","atom"]},{"clue":"Which word unscrambles from LVSEES or LSIERV? Choose a word meaning a ship, or the metal with symbol Ag, or a thin splinter.","letter":"S","answers":["vessel","silver","sliver"]}],
+  "2027-01-27": [{"clue":"Which word unscrambles from NAKLEBT or PPREEP? Choose a word meaning a bed covering, or a seasoning ground from peppercorns.","letter":"B","answers":["blanket","pepper"]},{"clue":"Name the word for a clock that casts a shadow or a unit containing a nucleus and electrons. Fill one missing letter in SUN_IAL or AT_M.","letter":"S","answers":["sundial","atom"]},{"clue":"Name a letter found in both “candle” and “jacket”.","letter":"E","answers":["a","c","e"]}],
+  "2027-01-28": [{"clue":"Name the word for a dark shape cast by blocked light or a young owl. Fill one missing letter in SHA_OW or OW_ET.","letter":"O","answers":["shadow","owlet"]},{"clue":"Which word unscrambles from EKSOCT or DEDLAR? Choose a word meaning a receptacle for a plug, or a pair of rails with rungs.","letter":"S","answers":["socket","ladder"]},{"clue":"Name a letter found in both “pencil” and “vessel”.","letter":"L","answers":["e","l"]}],
+  "2027-01-29": [{"clue":"Name the word for a watered place in a desert or the summit of a mountain. Fill one missing letter in OA_IS or PE_K.","letter":"P","answers":["oasis","peak"]},{"clue":"Which word unscrambles from TAWLUN or KELTTE? Choose a word meaning a wrinkled edible nut, or a vessel for boiling water.","letter":"K","answers":["walnut","kettle"]},{"clue":"Name a letter found in both “tunnel” and “kettle”.","letter":"L","answers":["e","l","t"]}],
+  "2027-01-30": [{"clue":"Name the word for the clef marked with a curled G or the clef marked with a curled F. Fill one missing letter in TRE_LE or BA_S.","letter":"B","answers":["treble","bass"]},{"clue":"Name a letter found in both “parrot” and “blanket”.","letter":"T","answers":["a","t"]},{"clue":"Which word unscrambles from INLIOV or KCJETA? Choose a word meaning a four-stringed bowed instrument, or a short outer coat.","letter":"V","answers":["violin","jacket"]}],
+  "2027-01-31": [{"clue":"Name a letter found in both “cactus” and “rocket”.","letter":"C","answers":["c","t"]},{"clue":"Which word unscrambles from STKBAE or RSOTEY? Choose a word meaning a woven carrier, or a bivalve with a rough shell.","letter":"B","answers":["basket","oyster"]},{"clue":"Name the word for a woodwind played across a mouth hole or a picture made from small tiles. Fill one missing letter in FL_TE or MOS_IC.","letter":"F","answers":["flute","mosaic"]}],
+  "2027-02-01": [{"clue":"Name the word for a tool with a magnetic needle or a river of ice. Fill one missing letter in COM_ASS or GLA_IER.","letter":"C","answers":["compass","glacier"]},{"clue":"Which word unscrambles from AIGERCL or PEICNL? Choose a word meaning a slowly moving mass of ice, or a writing tool with a graphite core.","letter":"G","answers":["glacier","pencil"]},{"clue":"Name a letter found in both “feather” and “parrot”.","letter":"A","answers":["a","r","t"]}],
+  "2027-02-02": [{"clue":"Name the word for a picture made from small tiles or a hill of windblown sand. Fill one missing letter in MOS_IC or DU_E.","letter":"M","answers":["mosaic","dune"]},{"clue":"Name a letter found in both “ribbon” and “coral”.","letter":"O","answers":["o","r"]},{"clue":"Which word unscrambles from ESLVES or LNDPIOH? Choose a word meaning a ship, or a toothed marine mammal.","letter":"D","answers":["vessel","dolphin"]}],
+  "2027-02-03": [{"clue":"Name the word for land surrounded by water or a weight that holds a boat. Fill one missing letter in ISL_ND or ANC_OR.","letter":"I","answers":["island","anchor"]},{"clue":"Name a letter found in both “crystal” and “rabbit”.","letter":"T","answers":["a","r","t"]},{"clue":"Which word unscrambles from ANOCR or NEHYMIC? Choose a word meaning an oak seed, or a passage for smoke.","letter":"A","answers":["acorn","chimney"]}],
+  "2027-02-04": [{"clue":"Which word unscrambles from VSSEEL or STLCEA? Choose a word meaning a ship, or a fortified residence.","letter":"V","answers":["vessel","castle"]},{"clue":"Name a letter found in both “anchor” and “forest”.","letter":"O","answers":["o","r"]},{"clue":"Name the word for a picture painted on a wall or a watered place in a desert. Fill one missing letter in MU_AL or OA_IS.","letter":"M","answers":["mural","oasis"]}],
+  "2027-02-05": [{"clue":"Name a letter found in both “anchor” and “dragon”.","letter":"N","answers":["a","n","o","r"]},{"clue":"Which word unscrambles from TSKCEO or RCAGIL? Choose a word meaning a receptacle for a plug, or a pungent bulb with cloves.","letter":"G","answers":["socket","garlic"]},{"clue":"Name the word for a dark volcanic rock or a feather used for writing. Fill one missing letter in BAS_LT or QU_LL.","letter":"Q","answers":["basalt","quill"]}],
+  "2027-02-06": [{"clue":"Name a letter found in both “funnel” and “candle”.","letter":"E","answers":["e","l","n"]},{"clue":"Which word unscrambles from CODHRAR or PILTU? Choose a word meaning a grove of fruit trees, or a cup-shaped spring flower.","letter":"O","answers":["orchard","tulip"]},{"clue":"Name the word for a picture made from small tiles or a watered place in a desert. Fill one missing letter in MOS_IC or OA_IS.","letter":"M","answers":["mosaic","oasis"]}],
+  "2027-02-07": [{"clue":"Name the word for the seed-bearing structure of a pine or a fish's breathing organ. Fill one missing letter in CO_E or GI_L.","letter":"G","answers":["cone","gill"]},{"clue":"Which word unscrambles from PCEPOR or VTEVLE? Choose a word meaning the metal with symbol Cu, or a fabric with short dense pile.","letter":"C","answers":["copper","velvet"]},{"clue":"Name a letter found in both “turnip” and “ribbon”.","letter":"N","answers":["i","n","r"]}],
+  "2027-02-08": [{"clue":"Name a letter found in both “acorn” and “beacon”.","letter":"A","answers":["a","c","n","o"]},{"clue":"Which word unscrambles from LUENFN or OSTKCE? Choose a word meaning a cone for pouring, or a receptacle for a plug.","letter":"S","answers":["funnel","socket"]},{"clue":"Name the word for a river of ice or a feather used for writing. Fill one missing letter in GLA_IER or QU_LL.","letter":"Q","answers":["glacier","quill"]}],
+  "2027-02-09": [{"clue":"Name a letter found in both “tulip” and “parrot”.","letter":"P","answers":["p","t"]},{"clue":"Which word unscrambles from RPPPEE or ANOLSM? Choose a word meaning a seasoning ground from peppercorns, or a fish known for upstream migration.","letter":"S","answers":["pepper","salmon"]},{"clue":"Name the word for a feather used for writing or the metal with symbol Ag. Fill one missing letter in QU_LL or SIL_ER.","letter":"S","answers":["quill","silver"]}],
+  "2027-02-10": [{"clue":"Name the word for the stone inside a peach or a watered place in a desert. Fill one missing letter in P_T or OA_IS.","letter":"P","answers":["pit","oasis"]},{"clue":"Name a letter found in both “otter” and “planet”.","letter":"T","answers":["e","t"]},{"clue":"Which word unscrambles from ANOJB or ECPNIL? Choose a word meaning a round-bodied string instrument, or a writing tool with a graphite core.","letter":"P","answers":["banjo","pencil"]}],
+  "2027-02-11": [{"clue":"Name a letter found in both “barrel” and “parrot”.","letter":"R","answers":["a","r"]},{"clue":"Which word unscrambles from JATCEK or OCABNE? Choose a word meaning a short outer coat, or a guiding light.","letter":"B","answers":["jacket","beacon"]},{"clue":"Name the word for the basic unit of living things or a dark volcanic rock. Fill one missing letter in CE_L or BAS_LT.","letter":"B","answers":["cell","basalt"]}],
+  "2027-02-12": [{"clue":"Which word unscrambles from LILOWW or NRTPIU? Choose a word meaning a tree with slender flexible branches, or a round root vegetable.","letter":"T","answers":["willow","turnip"]},{"clue":"Name a letter found in both “beacon” and “copper”.","letter":"C","answers":["c","e","o"]},{"clue":"Name the word for a male duck or fossilized tree resin. Fill one missing letter in DR_KE or AM_ER.","letter":"D","answers":["drake","amber"]}],
+  "2027-02-13": [{"clue":"Name a letter found in both “walnut” and “planet”.","letter":"A","answers":["a","l","n","t"]},{"clue":"Name the word for a group of lines in a poem or a unit containing a nucleus and electrons. Fill one missing letter in STA_ZA or AT_M.","letter":"A","answers":["stanza","atom"]},{"clue":"Which word unscrambles from PPPEER or EPOCPR? Choose a word meaning a seasoning ground from peppercorns, or the metal with symbol Cu.","letter":"P","answers":["pepper","copper"]}],
+  "2027-02-14": [{"clue":"Name the word for a weight that holds a boat or a watered place in a desert. Fill one missing letter in ANC_OR or OA_IS.","letter":"A","answers":["anchor","oasis"]},{"clue":"Name a letter found in both “feather” and “magnet”.","letter":"E","answers":["a","e","t"]},{"clue":"Which word unscrambles from ANCLDE or TAFEEHR? Choose a word meaning a wax light, or a bird's plume.","letter":"C","answers":["candle","feather"]}],
+  "2027-02-15": [{"clue":"Name a letter found in both “acorn” and “sponge”.","letter":"N","answers":["n","o"]},{"clue":"Name the word for the metal with symbol Cu or a male duck. Fill one missing letter in COP_ER or DR_KE.","letter":"C","answers":["copper","drake"]},{"clue":"Which word unscrambles from CEOKTP or ITULP? Choose a word meaning a pouch sewn into clothing, or a cup-shaped spring flower.","letter":"T","answers":["pocket","tulip"]}],
+  "2027-02-16": [{"clue":"Which word unscrambles from ASKBTE or LOIINV? Choose a word meaning a woven carrier, or a four-stringed bowed instrument.","letter":"B","answers":["basket","violin"]},{"clue":"Name the word for a clock that casts a shadow or fossilized tree resin. Fill one missing letter in SUN_IAL or AM_ER.","letter":"A","answers":["sundial","amber"]},{"clue":"Name a letter found in both “goblet” and “button”.","letter":"O","answers":["b","o","t"]}],
+  "2027-02-17": [{"clue":"Name the word for a stone formed from limestone or a unit containing a nucleus and electrons. Fill one missing letter in MAR_LE or AT_M.","letter":"M","answers":["marble","atom"]},{"clue":"Name a letter found in both “lantern” and “pepper”.","letter":"R","answers":["e","r"]},{"clue":"Which word unscrambles from EHICNMY or AIREGLC? Choose a word meaning a passage for smoke, or a slowly moving mass of ice.","letter":"G","answers":["chimney","glacier"]}],
+  "2027-02-18": [{"clue":"Which word unscrambles from LSAETC or PUTIL? Choose a word meaning a fortified residence, or a cup-shaped spring flower.","letter":"T","answers":["castle","tulip"]},{"clue":"Name a letter found in both “goblet” and “banjo”.","letter":"O","answers":["b","o"]},{"clue":"Name the word for the summit of a mountain or the crosswise threads of a loom. Fill one missing letter in PE_K or WE_T.","letter":"W","answers":["peak","weft"]}],
+  "2027-02-19": [{"clue":"Name the word for drops condensed on grass or a pointed tool used on a tablet. Fill one missing letter in D_W or STY_US.","letter":"S","answers":["dew","stylus"]},{"clue":"Name a letter found in both “forest” and “lantern”.","letter":"R","answers":["e","r","t"]},{"clue":"Which word unscrambles from IPPNUKM or RHEAMM? Choose a word meaning a large orange squash, or a tool for driving nails.","letter":"H","answers":["pumpkin","hammer"]}],
+  "2027-02-20": [{"clue":"Which word unscrambles from BOLTEG or BBPELE? Choose a word meaning a stemmed drinking cup, or a small rounded stone.","letter":"G","answers":["goblet","pebble"]},{"clue":"Name a letter found in both “oyster” and “spruce”.","letter":"S","answers":["e","r","s"]},{"clue":"Name the word for the outer skin of an orange or a fish's breathing organ. Fill one missing letter in PE_L or GI_L.","letter":"P","answers":["peel","gill"]}],
+  "2027-02-21": [{"clue":"Name a letter found in both “oyster” and “copper”.","letter":"E","answers":["e","o","r"]},{"clue":"Name the word for a young owl or a clock that casts a shadow. Fill one missing letter in OW_ET or SUN_IAL.","letter":"O","answers":["owlet","sundial"]},{"clue":"Which word unscrambles from LTTKEE or AKBTNEL? Choose a word meaning a vessel for boiling water, or a bed covering.","letter":"B","answers":["kettle","blanket"]}],
+  "2027-02-22": [{"clue":"Name a letter found in both “thunder” and “marble”.","letter":"R","answers":["e","r"]},{"clue":"Name the word for a grooved wheel carrying a rope or a tool with a magnetic needle. Fill one missing letter in PUL_EY or COM_ASS.","letter":"C","answers":["pulley","compass"]},{"clue":"Which word unscrambles from ENLUNT or NKABTLE? Choose a word meaning an underground passage, or a bed covering.","letter":"T","answers":["tunnel","blanket"]}],
+  "2027-02-23": [{"clue":"Which word unscrambles from RNIEGG or CKEAJT? Choose a word meaning a spicy rhizome, or a short outer coat.","letter":"J","answers":["ginger","jacket"]},{"clue":"Name a letter found in both “turnip” and “pillow”.","letter":"P","answers":["i","p"]},{"clue":"Name the word for a weight that holds a boat or a picture made from small tiles. Fill one missing letter in ANC_OR or MOS_IC.","letter":"M","answers":["anchor","mosaic"]}],
+  "2027-02-24": [{"clue":"Name the word for the chess piece that moves straight or a tool with a magnetic needle. Fill one missing letter in RO_K or COM_ASS.","letter":"C","answers":["rook","compass"]},{"clue":"Name a letter found in both “ribbon” and “willow”.","letter":"I","answers":["i","o"]},{"clue":"Which word unscrambles from ELOBGT or NNUFEL? Choose a word meaning a stemmed drinking cup, or a cone for pouring.","letter":"G","answers":["goblet","funnel"]}],
+  "2027-02-25": [{"clue":"Name the word for a dark shape cast by blocked light or the fruit of an oak. Fill one missing letter in SHA_OW or AC_RN.","letter":"S","answers":["shadow","acorn"]},{"clue":"Which word unscrambles from LOIWLW or BBLEPE? Choose a word meaning a tree with slender flexible branches, or a small rounded stone.","letter":"P","answers":["willow","pebble"]},{"clue":"Name a letter found in both “oyster” and “carpet”.","letter":"R","answers":["e","r","t"]}],
+  "2027-02-26": [{"clue":"Name a letter found in both “beacon” and “funnel”.","letter":"N","answers":["e","n"]},{"clue":"Which word unscrambles from VELEVT or NINAPK? Choose a word meaning a fabric with short dense pile, or a cloth used at a meal.","letter":"N","answers":["velvet","napkin"]},{"clue":"Name the word for a division of a novel or a group of lines in a poem. Fill one missing letter in CHA_TER or STA_ZA.","letter":"C","answers":["chapter","stanza"]}],
+  "2027-02-27": [{"clue":"Name the word for a dark shape cast by blocked light or a bowed instrument with four strings. Fill one missing letter in SHA_OW or VIO_IN or VI_LA.","letter":"V","answers":["shadow","violin","viola"]},{"clue":"Name a letter found in both “dragon” and “button”.","letter":"N","answers":["n","o"]},{"clue":"Which word unscrambles from VSESLE or SARLTCY? Choose a word meaning a ship, or a solid with a repeating atomic pattern.","letter":"C","answers":["vessel","crystal"]}],
+  "2027-02-28": [{"clue":"Name a letter found in both “ribbon” and “lantern”.","letter":"R","answers":["n","r"]},{"clue":"Name the word for the chess piece that moves straight or a clock that casts a shadow. Fill one missing letter in RO_K or SUN_IAL.","letter":"R","answers":["rook","sundial"]},{"clue":"Which word unscrambles from ONALSM or CKOTER? Choose a word meaning a fish known for upstream migration, or a vehicle propelled by exhaust.","letter":"R","answers":["salmon","rocket"]}],
+  "2027-03-01": [{"clue":"Which word unscrambles from IELSRV or RGICAL? Choose a word meaning the metal with symbol Ag, or a pungent bulb with cloves, or a thin splinter.","letter":"S","answers":["silver","garlic","sliver"]},{"clue":"Name a letter found in both “heron” and “banjo”.","letter":"O","answers":["n","o"]},{"clue":"Name the word for a picture made from small tiles or a division of a novel. Fill one missing letter in MOS_IC or CHA_TER.","letter":"M","answers":["mosaic","chapter"]}],
+  "2027-03-02": [{"clue":"Which word unscrambles from BOANEC or LGCRAI? Choose a word meaning a guiding light, or a pungent bulb with cloves.","letter":"B","answers":["beacon","garlic"]},{"clue":"Name a letter found in both “ribbon” and “glacier”.","letter":"I","answers":["i","r"]},{"clue":"Name the word for a bowed instrument with four strings or the grains carried between flowers. Fill one missing letter in VIO_IN or POL_EN or VI_LA.","letter":"V","answers":["violin","pollen","viola"]}],
+  "2027-03-03": [{"clue":"Which word unscrambles from FTOSRE or ORAPRT? Choose a word meaning a large area of trees, or a bird known for mimicking speech.","letter":"P","answers":["forest","parrot"]},{"clue":"Name a letter found in both “falcon” and “heron”.","letter":"N","answers":["n","o"]},{"clue":"Name the word for a bowed instrument with four strings or a tool for driving nails. Fill one missing letter in VIO_IN or HAM_ER or VI_LA.","letter":"V","answers":["violin","hammer","viola"]}],
+  "2027-03-04": [{"clue":"Which word unscrambles from BRRLEA or IUPTL? Choose a word meaning a cask, or a cup-shaped spring flower.","letter":"B","answers":["barrel","tulip"]},{"clue":"Name a letter found in both “ribbon” and “garlic”.","letter":"R","answers":["i","r"]},{"clue":"Name the word for the basic unit of living things or a male goose. Fill one missing letter in CE_L or GAN_ER.","letter":"G","answers":["cell","gander"]}],
+  "2027-03-05": [{"clue":"Which word unscrambles from DOARNG or OHCRRDA? Choose a word meaning a mythical fire-breather, or a grove of fruit trees.","letter":"O","answers":["dragon","orchard"]},{"clue":"Name a letter found in both “oyster” and “velvet”.","letter":"E","answers":["e","t"]},{"clue":"Name the word for the metal with symbol Cu or a picture painted on a wall. Fill one missing letter in COP_ER or MU_AL.","letter":"C","answers":["copper","mural"]}],
+  "2027-03-06": [{"clue":"Name a letter found in both “thunder” and “silver”.","letter":"R","answers":["e","r"]},{"clue":"Name the word for a male goose or fossilized tree resin. Fill one missing letter in GAN_ER or AM_ER.","letter":"G","answers":["gander","amber"]},{"clue":"Which word unscrambles from ENRUDHT or RBELAR? Choose a word meaning the sound following lightning, or a cask.","letter":"T","answers":["thunder","barrel"]}],
+  "2027-03-07": [{"clue":"Which word unscrambles from SORFTE or KETCOS? Choose a word meaning a large area of trees, or a receptacle for a plug.","letter":"S","answers":["forest","socket"]},{"clue":"Name the word for a stone formed from shale or a fish's steering limb. Fill one missing letter in SL_TE or F_N.","letter":"S","answers":["slate","fin"]},{"clue":"Name a letter found in both “violin” and “funnel”.","letter":"L","answers":["l","n"]}],
+  "2027-03-08": [{"clue":"Name the word for the clef marked with a curled F or a stone formed from shale. Fill one missing letter in BA_S or SL_TE.","letter":"S","answers":["bass","slate"]},{"clue":"Which word unscrambles from JACTEK or SRUCEP? Choose a word meaning a short outer coat, or a conifer with sharp single needles.","letter":"S","answers":["jacket","spruce"]},{"clue":"Name a letter found in both “dolphin” and “tunnel”.","letter":"L","answers":["l","n"]}],
+  "2027-03-09": [{"clue":"Name a letter found in both “copper” and “ladder”.","letter":"R","answers":["e","r"]},{"clue":"Name the word for a blade that steers a boat or a clock that casts a shadow. Fill one missing letter in RUD_ER or SUN_IAL.","letter":"R","answers":["rudder","sundial"]},{"clue":"Which word unscrambles from IOBBRN or TLNRNEA? Choose a word meaning a narrow decorative strip, or a light with a protective housing.","letter":"L","answers":["ribbon","lantern"]}],
+  "2027-03-10": [{"clue":"Which word unscrambles from EPMELT or OSTECK? Choose a word meaning a place of worship, or a receptacle for a plug.","letter":"T","answers":["temple","socket"]},{"clue":"Name the word for land deposited at a river mouth or a young deer. Fill one missing letter in DE_TA or FA_N.","letter":"F","answers":["delta","fawn"]},{"clue":"Name a letter found in both “button” and “forest”.","letter":"T","answers":["o","t"]}],
+  "2027-03-11": [{"clue":"Name a letter found in both “glacier” and “oyster”.","letter":"R","answers":["e","r"]},{"clue":"Name the word for the metal with symbol Cu or the outer skin of an orange. Fill one missing letter in COP_ER or PE_L.","letter":"C","answers":["copper","peel"]},{"clue":"Which word unscrambles from TLMPEE or HCNMIYE? Choose a word meaning a place of worship, or a passage for smoke.","letter":"T","answers":["temple","chimney"]}],
+  "2027-03-12": [{"clue":"Which word unscrambles from OHRNE or TRIMBE? Choose a word meaning a long-legged wading bird, or wood prepared for construction.","letter":"H","answers":["heron","timber"]},{"clue":"Name a letter found in both “hammer” and “garlic”.","letter":"A","answers":["a","r"]},{"clue":"Name the word for a hill of windblown sand or the chess piece that moves straight. Fill one missing letter in DU_E or RO_K.","letter":"R","answers":["dune","rook"]}],
+  "2027-03-13": [{"clue":"Name a letter found in both “forest” and “salmon”.","letter":"O","answers":["o","s"]},{"clue":"Which word unscrambles from ESLVES or NFUELN? Choose a word meaning a ship, or a cone for pouring.","letter":"F","answers":["vessel","funnel"]},{"clue":"Name the word for the sweet liquid in flowers or a group of lines in a poem. Fill one missing letter in NEC_AR or STA_ZA.","letter":"S","answers":["nectar","stanza"]}],
+  "2027-03-14": [{"clue":"Name the word for a fish's breathing organ or a young deer. Fill one missing letter in GI_L or FA_N.","letter":"G","answers":["gill","fawn"]},{"clue":"Which word unscrambles from NINAPK or HMICEYN? Choose a word meaning a cloth used at a meal, or a passage for smoke.","letter":"C","answers":["napkin","chimney"]},{"clue":"Name a letter found in both “crystal” and “copper”.","letter":"C","answers":["c","r"]}],
+  "2027-03-15": [{"clue":"Name a letter found in both “pencil” and “pebble”.","letter":"P","answers":["e","l","p"]},{"clue":"Name the word for the crosswise threads of a loom or the grains carried between flowers. Fill one missing letter in WE_T or POL_EN.","letter":"W","answers":["weft","pollen"]},{"clue":"Which word unscrambles from NACOR or CEDANL? Choose a word meaning an oak seed, or a wax light.","letter":"A","answers":["acorn","candle"]}],
+  "2027-03-16": [{"clue":"Which word unscrambles from NECABO or NOFCAL? Choose a word meaning a guiding light, or a fast bird of prey.","letter":"B","answers":["beacon","falcon"]},{"clue":"Name a letter found in both “candle” and “feather”.","letter":"E","answers":["a","e"]},{"clue":"Name the word for a young owl or the clef marked with a curled G. Fill one missing letter in OW_ET or TRE_LE.","letter":"O","answers":["owlet","treble"]}],
+  "2027-03-17": [{"clue":"Name the word for a young owl or land surrounded by water. Fill one missing letter in OW_ET or ISL_ND.","letter":"O","answers":["owlet","island"]},{"clue":"Which word unscrambles from OCLAR or PPUNMIK? Choose a word meaning a reef-building animal, or a large orange squash.","letter":"P","answers":["coral","pumpkin"]},{"clue":"Name a letter found in both “jacket” and “goblet”.","letter":"T","answers":["e","t"]}],
+  "2027-03-18": [{"clue":"Name a letter found in both “socket” and “vessel”.","letter":"E","answers":["e","s"]},{"clue":"Which word unscrambles from BRLRAE or COPTKE? Choose a word meaning a cask, or a pouch sewn into clothing.","letter":"P","answers":["barrel","pocket"]},{"clue":"Name the word for a pointed tool used on a tablet or land deposited at a river mouth. Fill one missing letter in STY_US or DE_TA.","letter":"S","answers":["stylus","delta"]}],
+  "2027-03-19": [{"clue":"Name a letter found in both “lantern” and “temple”.","letter":"T","answers":["e","l","t"]},{"clue":"Which word unscrambles from TPULI or GDRNAE? Choose a word meaning a cup-shaped spring flower, or a cultivated plot, or a male goose, or the possibility of harm, or varied between limits.","letter":"T","answers":["tulip","garden","gander","danger","ranged"]},{"clue":"Name the word for a male duck or the clef marked with a curled G. Fill one missing letter in DR_KE or TRE_LE.","letter":"T","answers":["drake","treble"]}],
+  "2027-03-20": [{"clue":"Which word unscrambles from RTBBAI or ETETKL? Choose a word meaning a long-eared hopping mammal, or a vessel for boiling water.","letter":"R","answers":["rabbit","kettle"]},{"clue":"Name a letter found in both “feather” and “saddle”.","letter":"A","answers":["a","e"]},{"clue":"Name the word for a picture made from small tiles or a clock that casts a shadow. Fill one missing letter in MOS_IC or SUN_IAL.","letter":"S","answers":["mosaic","sundial"]}],
+  "2027-03-21": [{"clue":"Which word unscrambles from NCHMEIY or RESYTO? Choose a word meaning a passage for smoke, or a bivalve with a rough shell.","letter":"C","answers":["chimney","oyster"]},{"clue":"Name the word for the basic unit of living things or fossilized tree resin. Fill one missing letter in CE_L or AM_ER.","letter":"C","answers":["cell","amber"]},{"clue":"Name a letter found in both “falcon” and “beacon”.","letter":"O","answers":["a","c","n","o"]}],
+  "2027-03-22": [{"clue":"Which word unscrambles from TCACSU or IUTRNP? Choose a word meaning a spiny desert plant, or a round root vegetable.","letter":"C","answers":["cactus","turnip"]},{"clue":"Name a letter found in both “planet” and “magnet”.","letter":"A","answers":["a","e","n","t"]},{"clue":"Name the word for the metal with symbol Ag or the seed-bearing structure of a pine. Fill one missing letter in SIL_ER or CO_E.","letter":"C","answers":["silver","cone"]}],
+  "2027-03-23": [{"clue":"Name a letter found in both “barrel” and “silver”.","letter":"L","answers":["e","l","r"]},{"clue":"Which word unscrambles from ESCATL or ODANRG? Choose a word meaning a fortified residence, or a mythical fire-breather.","letter":"C","answers":["castle","dragon"]},{"clue":"Name the word for a tool for boring holes or a dark shape cast by blocked light. Fill one missing letter in AU_ER or SHA_OW.","letter":"A","answers":["auger","shadow"]}],
+  "2027-03-24": [{"clue":"Name a letter found in both “spruce” and “feather”.","letter":"R","answers":["e","r"]},{"clue":"Which word unscrambles from REDDAL or PEPORC? Choose a word meaning a pair of rails with rungs, or the metal with symbol Cu.","letter":"C","answers":["ladder","copper"]},{"clue":"Name the word for the crosswise threads of a loom or the clef marked with a curled G. Fill one missing letter in WE_T or TRE_LE.","letter":"T","answers":["weft","treble"]}],
+  "2027-03-25": [{"clue":"Name the word for a fox's shelter or fossilized tree resin. Fill one missing letter in D_N or AM_ER.","letter":"A","answers":["den","amber"]},{"clue":"Name a letter found in both “falcon” and “planet”.","letter":"A","answers":["a","l","n"]},{"clue":"Which word unscrambles from IRBTBA or CREPUS? Choose a word meaning a long-eared hopping mammal, or a conifer with sharp single needles.","letter":"S","answers":["rabbit","spruce"]}],
+  "2027-03-26": [{"clue":"Which word unscrambles from CSTLAE or BEPELB? Choose a word meaning a fortified residence, or a small rounded stone.","letter":"P","answers":["castle","pebble"]},{"clue":"Name a letter found in both “velvet” and “goblet”.","letter":"T","answers":["e","l","t"]},{"clue":"Name the word for a rigid bar that pivots or the sweet liquid in flowers. Fill one missing letter in LE_ER or NEC_AR.","letter":"N","answers":["lever","nectar"]}],
+  "2027-03-27": [{"clue":"Which word unscrambles from PEPERP or JTACKE? Choose a word meaning a seasoning ground from peppercorns, or a short outer coat.","letter":"J","answers":["pepper","jacket"]},{"clue":"Name the word for a soft white limestone or a woodwind played across a mouth hole. Fill one missing letter in CH_LK or FL_TE.","letter":"C","answers":["chalk","flute"]},{"clue":"Name a letter found in both “pebble” and “ladder”.","letter":"L","answers":["e","l"]}],
+  "2027-03-28": [{"clue":"Which word unscrambles from CLNPEI or NIPKNA? Choose a word meaning a writing tool with a graphite core, or a cloth used at a meal.","letter":"N","answers":["pencil","napkin"]},{"clue":"Name a letter found in both “dragon” and “saddle”.","letter":"A","answers":["a","d"]},{"clue":"Name the word for the seed-bearing structure of a pine or the outer skin of an orange. Fill one missing letter in CO_E or PE_L.","letter":"C","answers":["cone","peel"]}],
+  "2027-03-29": [{"clue":"Name a letter found in both “temple” and “magnet”.","letter":"T","answers":["e","m","t"]},{"clue":"Name the word for drops condensed on grass or land surrounded by water. Fill one missing letter in D_W or ISL_ND.","letter":"I","answers":["dew","island"]},{"clue":"Which word unscrambles from CEAKTJ or ORTTE? Choose a word meaning a short outer coat, or a playful aquatic mustelid.","letter":"J","answers":["jacket","otter"]}],
+  "2027-03-30": [{"clue":"Which word unscrambles from MLNSAO or REYSOT? Choose a word meaning a fish known for upstream migration, or a bivalve with a rough shell.","letter":"O","answers":["salmon","oyster"]},{"clue":"Name a letter found in both “button” and “pumpkin”.","letter":"N","answers":["n","u"]},{"clue":"Name the word for a blade that steers a boat or the clef marked with a curled G. Fill one missing letter in RUD_ER or TRE_LE.","letter":"T","answers":["rudder","treble"]}],
+  "2027-03-31": [{"clue":"Name the word for a stone formed from limestone or fossilized tree resin. Fill one missing letter in MAR_LE or AM_ER.","letter":"M","answers":["marble","amber"]},{"clue":"Name a letter found in both “sponge” and “otter”.","letter":"E","answers":["e","o"]},{"clue":"Which word unscrambles from EGONSP or EBSKAT? Choose a word meaning a porous bathing aid, or a woven carrier.","letter":"S","answers":["sponge","basket"]}],
+};
+
+const game = document.querySelector("#game");
+const dateLabel = document.querySelector("#date");
+const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "long" });
+let date;
+let rounds;
+let storageKey;
+let guesses;
+let started;
+let reviewing;
+let storageUnavailable;
+
+function normalize(value) {
+  return value.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function judge(round, guess) {
+  if (guess === null) return { points: 0, feedback: "Passed.", label: "Pass" };
+  const words = round.answers.map(entry => entry.split("|"));
+  const match = words.find(aliases => aliases.some(word => normalize(word) === normalize(guess)));
+  if (!match) return { points: 0, feedback: "That answer is outside this clue’s list.", label: "Miss" };
+  const answer = match[0];
+  const bonus = answer.toUpperCase().startsWith(round.letter);
+  return { points: bonus ? 3 : 1, feedback: bonus ? "Bonus hit." : "Valid answer.", label: answer };
+}
+
+function bonusAnswers(round) {
+  return round.answers.map(entry => entry.split("|")[0])
+    .filter(answer => answer.toUpperCase().startsWith(round.letter)).join(", ");
+}
+
+function loadToday(moveFocus = false) {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  dateLabel.textContent = dateFormat.format(now) + " · Daily puzzle";
+  if (today === date) return;
+  date = today;
+  rounds = puzzles[date];
+  storageKey = "letter-bounty-daily-v1-" + date;
+  guesses = [];
+  reviewing = false;
+  storageUnavailable = false;
+  if (rounds) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (Array.isArray(saved) && saved.length <= rounds.length &&
+          saved.every(guess => guess === null || (typeof guess === "string" && guess.length <= 80 && normalize(guess)))) {
+        guesses = saved;
+      }
+    } catch {
+      storageUnavailable = true;
+    }
+  }
+  started = Boolean(rounds && guesses.length === rounds.length);
+  render(moveFocus);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) loadToday(true);
+});
+setInterval(() => loadToday(true), 1000);
+
+function add(tag, content, parent = game, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = content;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function button(label, parent, action, secondary = false) {
+  const control = add("button", label, parent, secondary ? "secondary" : "");
+  control.type = "button";
+  control.addEventListener("click", action);
+  return control;
+}
+
+function saveGuess(guess) {
+  const previousDate = date;
+  loadToday(true);
+  if (date !== previousDate) return;
+  guesses.push(guess);
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(guesses));
+  } catch {
+    storageUnavailable = true;
+  }
+  reviewing = true;
+  render(true);
+}
+
+function showSummary(heading) {
+  const results = rounds.map((round, index) => judge(round, guesses[index]));
+  const total = results.reduce((sum, result) => sum + result.points, 0);
+  heading.textContent = total + " / 9 points";
+  const list = add("ol", "", game, "points");
+  list.setAttribute("aria-label", "Round scores");
+  results.forEach((result, index) => {
+    const item = add("li", String(result.points), list);
+    item.setAttribute("aria-label", "Round " + (index + 1) + ": " + result.points + " points");
+  });
+  const manualScore = add("textarea", "");
+  manualScore.hidden = true;
+  manualScore.readOnly = true;
+  manualScore.setAttribute("aria-label", "Score to copy manually");
+  button("Copy score", game, async () => {
+    const score = "Letter Bounty · " + date + " UTC · " + total + "/9\n" +
+      results.map(result => result.points).join(" · ") +
+      (/^https?:$/.test(location.protocol) ? "\n" + location.origin + location.pathname : "");
+    try {
+      await navigator.clipboard.writeText(score);
+      status.textContent = "Score copied.";
+    } catch {
+      manualScore.value = score;
+      manualScore.hidden = false;
+      manualScore.focus();
+      manualScore.select();
+      status.textContent = "Copy the selected score.";
+    }
+  });
+  const status = add("p", "");
+  status.setAttribute("role", "status");
+}
+
+function render(moveFocus = false) {
+  game.replaceChildren();
+  if (!rounds || !started) {
+    const heading = add("h2", rounds ? "Today’s puzzle" : "Today’s puzzle is unavailable");
+    heading.tabIndex = -1;
+    if (rounds) {
+      add("p", "Three clues. One guess each. Find an answer that fits the clue and starts with the bonus letter for 3 points.");
+      const play = button(guesses.length ? "Continue" : "Play", game, () => {
+        const previousDate = date;
+        loadToday();
+        if (date !== previousDate) return;
+        started = true;
+        render(true);
+      });
+      if (moveFocus) play.focus();
+    } else if (moveFocus) {
+      heading.focus();
+    }
+    return;
+  }
+
+  const index = reviewing ? guesses.length - 1 : guesses.length;
+  const round = rounds[index];
+  add("p", round ? "Round " + (index + 1) + " / " + rounds.length : "Today’s result", game, "meta");
+  const heading = add("h2", round ? round.clue : "");
+  heading.tabIndex = -1;
+
+  if (!round) {
+    showSummary(heading);
+  } else {
+    add("p", "Starts with " + round.letter + " · 3 points. Other valid answers · 1 point.", game, "bounty");
+    const guess = reviewing ? guesses[index] : undefined;
+    if (guess !== undefined) {
+      const result = judge(round, guess);
+      const feedback = (guess === null ? "" : "Your guess: " + guess + ". ") +
+        result.feedback + " +" + result.points + ". Bonus answers: " + bonusAnswers(round) + ".";
+      add("p", feedback, game, "feedback");
+      const accepted = add("details", "");
+      add("summary", "All accepted answers", accepted);
+      add("p", round.answers.map(entry => entry.replaceAll("|", " / ")).join(", "), accepted);
+      button(guesses.length === rounds.length ? "See score" : "Next round", game, () => {
+        reviewing = false;
+        render(true);
+      });
+    } else {
+      const form = add("form", "");
+      const label = add("label", "Your answer", form);
+      label.htmlFor = "answer";
+      const input = add("input", "", form);
+      input.id = "answer";
+      input.required = true;
+      input.maxLength = 80;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.setAttribute("autocapitalize", "off");
+      input.enterKeyHint = "go";
+      input.addEventListener("input", () => input.setCustomValidity(""));
+      const submit = add("button", "Lock answer", form);
+      submit.type = "submit";
+      button("Pass", form, () => saveGuess(null), true);
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (!normalize(input.value)) {
+          input.setCustomValidity("Type an answer or choose Pass.");
+          input.reportValidity();
+          return;
+        }
+        saveGuess(input.value.trim());
+      });
+
+    }
+  }
+  if (storageUnavailable) add("p", "Progress may be lost when you reload.", game, "meta");
+  if (moveFocus && reviewing) game.querySelector("button").focus();
+  else if (moveFocus) heading.focus();
+}
+
+loadToday();
+</script>
+</body>
+</html>
